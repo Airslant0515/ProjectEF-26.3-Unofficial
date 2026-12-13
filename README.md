@@ -3,7 +3,7 @@
 > **非官方移植 / Unofficial port.** 本仓库是社区成员把 **ProjectEF**（ProjectE 的 Fabric 版）移植到
 > **Minecraft 26.3 + Fabric** 的成果，**不是**上游官方发布，也**未获**上游 ProjectEF / ProjectE 团队背书。
 > 上游项目：[wchiway/ProjectEF](https://github.com/wchiway/ProjectEF) ·
-> [ProjectE-Integration/ProjectE](https://github.com/ProjectE-Integration/ProjectE)
+> [sinkillerj/ProjectE](https://github.com/sinkillerj/ProjectE)
 
 [![Minecraft](https://img.shields.io/badge/Minecraft-26.3-informational)]()
 [![Loader](https://img.shields.io/badge/Fabric%20Loader-0.20.1%2B-informational)]()
@@ -153,7 +153,7 @@ powershell -ExecutionPolicy Bypass -File .\tools\Clear-Temp.ps1
 - 本仓库代码沿用上游 **MIT** 许可，原始 `LICENSE`（`Copyright (c) 2026 Chiway Wang`）**原样保留**。
 - 移植部分：`Copyright (c) 2026 Airslant0515`，同样以 MIT 发布。详见 [NOTICE](NOTICE)。
 - 上游 ProjectEF：<https://github.com/wchiway/ProjectEF>
-- 上游 ProjectE：<https://github.com/ProjectE-Integration/ProjectE>
+- 上游 ProjectE：<https://github.com/sinkillerj/ProjectE>
 - EE2 原作者 x3n0ph0b3；GUI 贴图 MidnightLightning；前贴图画师 Magic Banana。
 - 源码中保留原作者 `@author` 注释。
 
