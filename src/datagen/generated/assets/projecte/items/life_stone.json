@@ -1,0 +1,14 @@
+{
+  "model": {
+    "type": "minecraft:condition",
+    "property": "projecte:active",
+    "on_true": {
+      "type": "minecraft:model",
+      "model": "projecte:item/life_stone_on"
+    },
+    "on_false": {
+      "type": "minecraft:model",
+      "model": "projecte:item/life_stone"
+    }
+  }
+}

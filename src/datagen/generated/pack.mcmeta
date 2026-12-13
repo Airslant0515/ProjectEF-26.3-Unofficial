@@ -1,0 +1,9 @@
+{
+  "pack": {
+    "description": {
+      "translate": "misc.projecte.pack_description"
+    },
+    "min_format": 97,
+    "max_format": 121
+  }
+}
