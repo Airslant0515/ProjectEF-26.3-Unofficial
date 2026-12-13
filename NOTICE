@@ -1,0 +1,42 @@
+ProjectEF 26.3 (Unofficial Port)
+===============================
+
+This repository is an unofficial, community-made port of ProjectEF to Minecraft 26.3
+(Fabric Loader 0.20.1). It is not affiliated with, endorsed by, or supported by the
+upstream ProjectEF project, the ProjectE project, or their maintainers.
+
+Upstream projects and attribution
+---------------------------------
+
+* ProjectEF - the Fabric edition of ProjectE (upstream target: Minecraft 1.21.1)
+  https://github.com/wchiway/ProjectEF
+  Copyright (c) 2026 Chiway Wang. Licensed under MIT - see LICENSE (kept verbatim).
+
+* ProjectE - the modern rewrite of Equivalent Exchange 2
+  https://github.com/ProjectE-Integration/ProjectE
+  Created by sinkillerj and contributors; original EE2 design by x3n0ph0b3.
+  Please refer to the ProjectE repository for its licensing terms.
+
+* Equivalent Exchange 2 (EE2) - original concept, design and balance by x3n0ph0b3.
+  GUI textures by MidnightLightning, former texture artist Magic Banana.
+
+Port-specific modifications
+---------------------------
+
+Copyright (c) 2026 Airslant0515
+
+The Minecraft 26.3 / Fabric 0.20.1 port - API migration, data-driven armour and
+equipment assets, new item model definitions, GUI rewrite for GuiGraphicsExtractor,
+recipe/advancement/world-transmutation data format migration, render pipeline rewrite
+and runtime fixes - is released under the same MIT license as the upstream ProjectEF
+code. See LICENSE.
+
+No code in this repository attempts to impersonate the upstream project: the mod id is
+kept as `projecte` only for save/config/data-pack compatibility with ProjectEF, and the
+in-game display name explicitly states that this is an unofficial port.
+
+Trademarks
+----------
+
+"Minecraft" is a trademark of Mojang Synergies AB. This project is not affiliated with
+Mojang Studios or Microsoft.

@@ -1,0 +1,33 @@
+# Build output
+build/
+out/
+.gradle/
+
+# Local development / runtime
+run/
+libs/
+tmp/
+
+# Logs and crash reports
+*.log
+logs/
+crash-reports/
+
+# IDE / editor
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.project
+.classpath
+.factorypath
+
+# OS noise
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Keep the wrapper jar (it is required for ./gradlew)
+!gradle/wrapper/gradle-wrapper.jar

@@ -1,0 +1,177 @@
+plugins {
+    id 'java'
+    id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+
+version = "${projecte_version}"
+group = "moze_intel.projecte"
+project.base.archivesName = "ProjectEF-${minecraft_version}-PE${projecte_version}"
+
+tasks.withType(AbstractArchiveTask).configureEach {
+    archiveVersion.set("")
+}
+
+sourceSets {
+    api {
+        //The API has no resources
+        resources.srcDirs = []
+    }
+    main {
+        resources {
+            //Add the generated main module resources
+            srcDirs += 'src/datagen/generated'
+            //But exclude the cache of the generated data from what gets built
+            exclude '.cache'
+        }
+        compileClasspath += api.output
+        runtimeClasspath += api.output
+    }
+    //The datagen and test source sets are disabled during the port
+    test {
+        java.srcDirs = []
+        resources.srcDirs = []
+    }
+}
+
+configurations { configContainer ->
+    extendConfigurations(implementation, apiImplementation)
+    extendConfigurations(compileOnly, apiCompileOnly)
+    extendConfigurations(runtimeOnly, apiRuntimeOnly)
+}
+
+static void extendConfigurations(Configuration base, Configuration... configurations) {
+    for (def configuration : configurations) {
+        configuration.extendsFrom(base)
+    }
+}
+
+java {
+    toolchain {
+        languageVersion.set(JavaLanguageVersion.of(25))
+    }
+    withSourcesJar()
+}
+
+loom {
+    accessWidenerPath = file('src/main/resources/projecte.accesswidener')
+
+    mods {
+        projecte {
+            sourceSet(sourceSets.main)
+            sourceSet(sourceSets.api)
+        }
+    }
+
+    runs {
+        configureEach {
+            property('projecte.skip_top', 'true')
+        }
+        client {
+            client()
+            configName = 'Fabric Client'
+        }
+        server {
+            server()
+            configName = 'Fabric Server'
+            programArg('--nogui')
+        }
+    }
+}
+
+//Give the api source set access to the Minecraft/Fabric/mod dependencies of the main compile classpath.
+sourceSets.api.compileClasspath += configurations.compileClasspath
+
+repositories {
+    mavenCentral()
+    maven {
+        name = 'Fabric'
+        url = 'https://maven.fabricmc.net/'
+    }
+    maven {
+        name = 'JitPack'
+        url = 'https://jitpack.io'
+    }
+    //JEI / Jade / Forge Config API Port are resolved from Modrinth's Maven mirror.
+    maven {
+        name = 'Modrinth'
+        url = 'https://api.modrinth.com/maven'
+        content {
+            includeGroup 'maven.modrinth'
+        }
+    }
+}
+
+dependencies {
+    minecraft("com.mojang:minecraft:${minecraft_version}")
+    implementation("net.fabricmc:fabric-loader:${loader_version}")
+    implementation("net.fabricmc.fabric-api:fabric-api:${fabric_version}")
+
+    //Java 25 still does not bundle JSR305 annotations
+    compileOnly("com.google.code.findbugs:jsr305:3.0.2")
+
+    //Forge Config API Port -- REQUIRED at runtime, provided by the player's instance.
+    //Pinned to the exact Fabric file that was used for testing (Modrinth file id JpKvrr9J == v26.3.1, MC 26.3).
+    //Using the plain version number here would resolve to the wrong loader's artifact.
+    localRuntime 'maven.modrinth:forge-config-api-port:JpKvrr9J'
+    compileOnly 'maven.modrinth:forge-config-api-port:JpKvrr9J'
+
+    //Optional integrations (compile only, never shipped): JEI recipe viewer and Jade HUD.
+    compileOnly 'maven.modrinth:jei:31.18.0.114'
+    compileOnly 'maven.modrinth:jade:26.3.5+fabric'
+
+    //Math library used by the EMC solver (bundled inside the mod jar)
+    include(implementation("org.apache.commons:commons-math3:3.6.1"))
+
+    //Pinyin aware search matching (used by the transmutation search bar), bundled as well
+    include(implementation("com.github.Towdium:PinIn:1.6.0"))
+}
+
+//Set the various variables/settings for the different process resources tasks
+tasks.named('processResources', ProcessResources) {
+    duplicatesStrategy = DuplicatesStrategy.FAIL
+    def versionProperties = ["version"             : projecte_version,
+                             "minecraft_version"   : minecraft_version_range,
+                             "loader_version_range": loader_version_range]
+    inputs.properties(versionProperties)
+    filesMatching('fabric.mod.json') {
+        expand versionProperties
+    }
+    exclude('META-INF/accesstransformer.cfg')
+}
+
+def getManifestAttributes() {
+    return [
+            "Specification-Title"     : "ProjectEF",
+            "Specification-Vendor"    : "ProjectEF",
+            "Specification-Version"   : "${project.projecte_version}",
+            "Implementation-Title"    : "ProjectEF",
+            "Implementation-Version"  : "${project.projecte_version}",
+            "Implementation-Vendor"   : "ProjectEF",
+            "Automatic-Module-Name"   : "projecte"
+    ]
+}
+
+tasks.named('jar', Jar) {
+    duplicatesStrategy = DuplicatesStrategy.FAIL
+    from(sourceSets.api.output)
+    manifest.attributes(getManifestAttributes())
+}
+
+tasks.named('sourcesJar', Jar) {
+    dependsOn(classes, apiClasses)
+    duplicatesStrategy = DuplicatesStrategy.FAIL
+    from(sourceSets.api.allJava)
+    manifest.attributes(getManifestAttributes())
+}
+
+def apiJar = tasks.register('apiJar', Jar) {
+    duplicatesStrategy = DuplicatesStrategy.FAIL
+    archiveClassifier.set("api")
+    from(sourceSets.api.output)
+    manifest.attributes(getManifestAttributes())
+}
+
+tasks.withType(JavaCompile).configureEach({
+    options.encoding = 'UTF-8'
+    options.compilerArgs.addAll(['-Xmaxerrs', '100000'])
+})
